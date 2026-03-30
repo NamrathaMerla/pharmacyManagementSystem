@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: eureka-server
+
+server:
+  port: 8761
+
+eureka:
+  instance:
+    hostname: localhost
+    prefer-ip-address: true
+
+  client:
+    register-with-eureka: false
+    fetch-registry: false
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+
+  server:
+    # Disable peer replication — we're running a single standalone Eureka node,
+    # not a cluster. Without this, Eureka spams SocketTimeoutException trying
+    # to replicate to peers that don't exist.
+    enable-self-preservation: false
+    peer-node-read-timeout-ms: 1000
+    peer-eureka-nodes-update-interval-ms: 600000

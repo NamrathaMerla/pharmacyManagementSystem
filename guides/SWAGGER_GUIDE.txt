@@ -1,0 +1,113 @@
+================================================================================
+  SWAGGER / OPENAPI GUIDE - Pharma Microservices Platform
+  Created By: Namratha
+================================================================================
+
+WHAT IS SWAGGER?
+----------------
+Swagger (OpenAPI 3) provides interactive API documentation for your REST APIs.
+All 6 services are accessible from a SINGLE Swagger UI with a dropdown menu,
+hosted on the auth-service.
+
+--------------------------------------------------------------------------------
+SINGLE URL — AGGREGATED DROPDOWN
+--------------------------------------------------------------------------------
+
+  URL: http://localhost:9091/swagger-ui.html
+
+  The dropdown (top-right of the page) lets you switch between all services:
+
+  Dropdown Option       Loads spec from
+  --------------------  ----------------------------------------
+  Auth Service          http://localhost:9091/v3/api-docs
+  Catalog Service       http://localhost:9092/v3/api-docs
+  Order Service         http://localhost:9093/v3/api-docs
+  Admin Service         http://localhost:9094/v3/api-docs
+  Payment Service       http://localhost:9095/v3/api-docs
+  Notification Service  http://localhost:9096/v3/api-docs
+
+  The browser fetches each spec directly from the service port.
+  CORS is enabled on all services so this works without errors.
+
+--------------------------------------------------------------------------------
+HOW TO USE (STEP BY STEP)
+--------------------------------------------------------------------------------
+
+Step 1 - Open the aggregated Swagger UI:
+  http://localhost:9091/swagger-ui.html
+
+Step 2 - Get a JWT token:
+  Make sure "Auth Service" is selected in the dropdown
+  Expand POST /api/auth/login -> "Try it out" -> enter:
+    { "email": "your@email.com", "password": "yourpassword" }
+  Click Execute. Copy the "token" value from the response.
+
+Step 3 - Authorize:
+  Click the "Authorize" button (lock icon, top-right)
+  In the "Bearer Authentication" field, paste your token WITHOUT "Bearer ":
+    Example: eyJhbGciOiJIUzI1NiJ9...
+  Click "Authorize" then "Close"
+
+Step 4 - Switch services and test:
+  Use the dropdown to switch to Catalog, Orders, Admin, etc.
+  All "Try it out" calls include your JWT automatically.
+  Note: You need to re-authorize after switching services.
+
+Step 5 - For ADMIN endpoints:
+  Sign up with ADMIN role first:
+    POST /api/auth/signup with body:
+    { "name": "Admin", "email": "admin@test.com", "password": "pass", "roles": ["ADMIN"] }
+  Then login with that account to get an ADMIN JWT.
+
+--------------------------------------------------------------------------------
+HOW IT WORKS
+--------------------------------------------------------------------------------
+
+The auth-service application.yml is configured with:
+
+  springdoc:
+    swagger-ui:
+      urls:
+        - name: Auth Service
+          url: http://localhost:9091/v3/api-docs
+        - name: Catalog Service
+          url: http://localhost:9092/v3/api-docs
+        ... (all 6 services)
+      urls-primary-name: Auth Service
+
+The Swagger UI JavaScript (running in your browser) fetches each spec directly
+from the service port. CORS is enabled on all services via CorsConfig.java so
+the browser can make cross-origin requests from port 9091 to 9092-9096.
+
+--------------------------------------------------------------------------------
+DEPENDENCY (already in all service pom.xml files)
+--------------------------------------------------------------------------------
+
+  <dependency>
+      <groupId>org.springdoc</groupId>
+      <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+      <version>2.5.0</version>
+  </dependency>
+
+--------------------------------------------------------------------------------
+SWAGGER ANNOTATIONS USED IN THIS PROJECT
+--------------------------------------------------------------------------------
+
+Class level:
+  @Tag(name = "Medicines", description = "Medicine catalog management")
+
+Method level:
+  @Operation(summary = "Get all medicines")
+  @Operation(summary = "Add a new medicine (Admin)")
+
+--------------------------------------------------------------------------------
+DISABLING SWAGGER IN PRODUCTION
+--------------------------------------------------------------------------------
+
+  springdoc:
+    api-docs:
+      enabled: false
+    swagger-ui:
+      enabled: false
+
+================================================================================

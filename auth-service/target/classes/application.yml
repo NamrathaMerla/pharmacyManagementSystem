@@ -1,0 +1,66 @@
+spring:
+  application:
+    name: auth-service
+
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:3306/auth_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${DB_USER:root}
+    password: ${DB_PASS:NAMRATHA}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+
+server:
+  port: 9091
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://${EUREKA_HOST:localhost}:8761/eureka
+  instance:
+    # Use IP address so Eureka doesn't register the mDNS hostname (e.g. Ashis.mshome.net)
+    # which other services can't resolve. This is the fix for UnknownHostException.
+    prefer-ip-address: true
+
+jwt:
+  secret: ${JWT_SECRET:pharmacy_super_secret_key_for_hs256_min_32chars}
+  expiration: 86400000
+
+management:
+  tracing:
+    sampling:
+      probability: 1.0
+  zipkin:
+    tracing:
+      endpoint: http://${ZIPKIN_HOST:localhost}:9411/api/v2/spans
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    # Aggregated dropdown — all services in one Swagger UI
+    # The browser fetches each spec directly from the service port
+    urls:
+      - name: Auth Service
+        url: http://localhost:9091/v3/api-docs
+      - name: Catalog Service
+        url: http://localhost:9092/v3/api-docs
+      - name: Order Service
+        url: http://localhost:9093/v3/api-docs
+      - name: Admin Service
+        url: http://localhost:9094/v3/api-docs
+      - name: Payment Service
+        url: http://localhost:9095/v3/api-docs
+      - name: Notification Service
+        url: http://localhost:9096/v3/api-docs
+    # Start with Auth Service selected by default
+    urls-primary-name: Auth Service
